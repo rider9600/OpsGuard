@@ -15,7 +15,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install '.[test]'
       - run: python -m pytest -q
-      - run: bash -n scripts/health_snapshot.sh scripts/demo.sh
+      - name: Check both Bash entry points
+        run: |
+          bash -n scripts/health_snapshot.sh
+          bash -n scripts/demo.sh
   compose-lab:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
