@@ -12,9 +12,22 @@ python -m venv --system-site-packages .verify/run-venv
 .\.verify\run-venv\Scripts\opsguard.exe --help
 ```
 
-The full Windows suite returned `47 passed in 6.81s`. The installed entry point displayed all five subcommands, both Bash syntax checks exited 0, and the loopback lab exited 0. The GitHub Actions workflow is defined for Ubuntu with Python 3.11 and 3.12. No remote CI run was observed.
+The full Windows suite returned `47 passed in 6.81s`. The installed entry point displayed all five subcommands, both Bash syntax checks exited 0, and the loopback lab exited 0.
 
-Ubuntu 24.04 was available through WSL. Its Docker CLI lacked the Compose subcommand, and the current WSL user could not access the Docker socket. The container pressure scenarios were therefore pending at publication.
+## Ubuntu under WSL
+
+The Ubuntu 24.04 run used Python 3.12.3, psutil 7.2.2, and pytest 9.2.0. The native Bash snapshot exited 0. The test suite returned `47 passed in 2.82s` and all five loopback entries passed. The WSL account lacked Docker socket access and its Docker CLI lacked Compose, so the two pressure scenarios skipped there.
+
+```bash
+bash scripts/health_snapshot.sh /
+python3 -m venv --copies --system-site-packages .verify/wsl-venv
+source .verify/wsl-venv/bin/activate
+python -m pip install '.[test]'
+python -m pytest -q --basetemp=.verify/pytest-linux
+python lab/demo.py --output lab-output/linux
+```
+
+The public GitHub Actions workflow tests Python 3.11 and 3.12 and runs the container lab in a separate capped Ubuntu Docker job. The job emits only the pressure measurements and result statuses needed to audit the run.
 
 ## Experiments
 

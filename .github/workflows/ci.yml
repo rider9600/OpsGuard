@@ -16,3 +16,22 @@ jobs:
       - run: python -m pip install '.[test]'
       - run: python -m pytest -q
       - run: bash -n scripts/health_snapshot.sh scripts/demo.sh
+  compose-lab:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run all failure scenarios in Docker Compose
+        run: bash scripts/demo.sh compose
+      - name: Verify and record live container evidence
+        run: |
+          jq -e 'length == 7 and all(.[]; .status == "pass")' lab-output/matrix.json
+          for mode in cpu memory; do
+            for phase in baseline fault recovery; do
+              echo "$mode $phase"
+              jq -ec --arg id "system.cgroup.$mode" \
+                '.checks[] | select(.check_id == $id) | {status, evidence}' \
+                "lab-output/$mode-pressure-$phase.json"
+            done
+          done
