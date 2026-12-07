@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-07T20:13:02.149+00:00",
+  "scope": {
+    "command": "network",
+    "platform": "win32"
+  },
+  "checks": [
+    {
+      "check_id": "network.1.dns",
+      "status": "healthy",
+      "severity": "info",
+      "summary": "Endpoint resolved",
+      "evidence": {
+        "host": "127.0.0.1",
+        "port": 55096,
+        "addresses": [
+          "127.0.0.1"
+        ],
+        "elapsed_ms": 0.0
+      },
+      "hypothesis": null,
+      "confidence": null,
+      "recovery": null
+    },
+    {
+      "check_id": "network.1.tcp",
+      "status": "healthy",
+      "severity": "info",
+      "summary": "TCP connection established",
+      "evidence": {
+        "host": "127.0.0.1",
+        "port": 55096,
+        "elapsed_ms": 31.0
+      },
+      "hypothesis": null,
+      "confidence": null,
+      "recovery": null
+    },
+    {
+      "check_id": "network.1.listener",
+      "status": "healthy",
+      "severity": "info",
+      "summary": "Local socket inventory inspected",
+      "evidence": {
+        "port": 55096,
+        "listeners": [
+          {
+            "address": "127.0.0.1"
+          }
+        ],
+        "visible_listener_count": 1
+      },
+      "hypothesis": null,
+      "confidence": null,
+      "recovery": null
+    },
+    {
+      "check_id": "network.1.http",
+      "status": "finding",
+      "severity": "high",
+      "summary": "Unhealthy HTTP status 500",
+      "evidence": {
+        "host": "127.0.0.1",
+        "port": 55096,
+        "scheme": "http",
+        "same_target": true,
+        "http_status": 500,
+        "elapsed_ms": 0.0,
+        "threshold_ms": 2000,
+        "reason": "http_status"
+      },
+      "hypothesis": "The application, route, or its dependencies may be unhealthy",
+      "confidence": "possible",
+      "recovery": "Inspect the health route configuration and service logs"
+    }
+  ],
+  "findings": [
+    {
+      "check_id": "network.1.http",
+      "status": "finding",
+      "severity": "high",
+      "summary": "Unhealthy HTTP status 500",
+      "evidence": {
+        "host": "127.0.0.1",
+        "port": 55096,
+        "scheme": "http",
+        "same_target": true,
+        "http_status": 500,
+        "elapsed_ms": 0.0,
+        "threshold_ms": 2000,
+        "reason": "http_status"
+      },
+      "hypothesis": "The application, route, or its dependencies may be unhealthy",
+      "confidence": "possible",
+      "recovery": "Inspect the health route configuration and service logs"
+    }
+  ],
+  "limitations": [
+    "Local socket inventory can omit entries or owners due to permissions or namespaces. HTTP timing includes resolution and transport setup through response headers.",
+    "Published example omits listener PID and process name."
+  ]
+}

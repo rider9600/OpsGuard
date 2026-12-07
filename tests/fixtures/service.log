@@ -1,0 +1,6 @@
+2026-01-01T00:00:00Z INFO service startup
+2026-01-01T00:00:01Z ERROR Connection refused
+{"level":"ERROR","message":"Connection refused"}
+{"severity":"WARN","msg":"DNS resolution failed"}
+{"level":"CRITICAL","message":"Out of memory"}
+{"level":"ERROR","message":

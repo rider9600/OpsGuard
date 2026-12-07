@@ -1,0 +1,19 @@
+disk_paths = ["/"]
+timeout = 2
+tail_bytes = 65536
+history_dir = "../.opsguard/history"
+# log_files = ["../tests/fixtures/service.log"]
+
+[thresholds]
+cpu_percent = 85
+memory_percent = 85
+swap_percent = 50
+disk_percent = 85
+load_per_cpu = 1.5
+http_ms = 750
+
+# Uncomment for a service you are running locally.
+# [[targets]]
+# host = "127.0.0.1"
+# port = 8080
+# url = "http://127.0.0.1:8080/health"

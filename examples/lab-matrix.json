@@ -1,0 +1,104 @@
+[
+  {
+    "scenario": "healthy",
+    "expected": "healthy",
+    "observed": "healthy",
+    "status": "pass",
+    "evidence": [
+      "service-baseline.json"
+    ]
+  },
+  {
+    "scenario": "port-conflict",
+    "expected": [
+      "finding",
+      "absent",
+      "healthy"
+    ],
+    "observed": [
+      "finding",
+      "absent",
+      "healthy"
+    ],
+    "status": "pass",
+    "evidence": [
+      "service-baseline.json",
+      "port-conflict.json",
+      "port-conflict-recovery.json"
+    ]
+  },
+  {
+    "scenario": "http-500",
+    "expected": [
+      "http_status",
+      500,
+      "healthy"
+    ],
+    "observed": [
+      "http_status",
+      500,
+      "healthy"
+    ],
+    "status": "pass",
+    "evidence": [
+      "service-baseline.json",
+      "http-500.json",
+      "http-recovery.json"
+    ]
+  },
+  {
+    "scenario": "stopped-service",
+    "expected": [
+      "connection_refused",
+      "finding",
+      "healthy"
+    ],
+    "observed": [
+      "connection_refused",
+      "finding",
+      "healthy"
+    ],
+    "status": "pass",
+    "evidence": [
+      "service-baseline.json",
+      "stopped-service.json",
+      "service-restarted.json"
+    ]
+  },
+  {
+    "scenario": "dns-and-refusal",
+    "expected": [
+      "dns_failure",
+      "finding",
+      "connection_refused",
+      "healthy"
+    ],
+    "observed": [
+      "dns_failure",
+      "finding",
+      "connection_refused",
+      "healthy"
+    ],
+    "status": "pass",
+    "evidence": [
+      "service-baseline.json",
+      "dns-failure.json",
+      "tcp-refusal.json",
+      "dns-refusal-recovery.json"
+    ]
+  },
+  {
+    "scenario": "cpu-pressure",
+    "status": "skip",
+    "expected": "system.cgroup.cpu threshold",
+    "observed": "Requires a verified cgroup v2 CPU quota and memory cap with headroom",
+    "evidence": []
+  },
+  {
+    "scenario": "memory-pressure",
+    "status": "skip",
+    "expected": "system.cgroup.memory threshold",
+    "observed": "Requires a verified cgroup v2 CPU quota and memory cap with headroom",
+    "evidence": []
+  }
+]
