@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY pyproject.toml ./
+COPY pyproject.toml LICENSE ./
 COPY src/ ./src/
 RUN python -m pip install --no-cache-dir .
 COPY lab/app.py lab/demo.py ./lab/

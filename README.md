@@ -85,3 +85,7 @@ See the [validation matrix](docs/validation.md) and the [troubleshooting walkthr
 - To extend OpsGuard, return a `Check` with bounded evidence and a stable ID, register the collector in the orchestrator, and test its behavior. In a new correlation rule, cite supporting check IDs and state the remaining uncertainty.
 
 See [resume bullets and 10 interview questions](docs/interview.md).
+
+## License
+
+OpsGuard is available under the [MIT License](LICENSE).
