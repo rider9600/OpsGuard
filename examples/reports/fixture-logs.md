@@ -1,6 +1,6 @@
 # OpsGuard logs report
 
-UTC timestamp 2026-12-07T20:16:01.361+00:00
+UTC timestamp 2026-12-07T20:30:49.529+00:00
 
 ## Checks
 
@@ -24,6 +24,7 @@ UTC timestamp 2026-12-07T20:16:01.361+00:00
         },
         "malformed_json_lines": 1,
         "encoding_replacements": 0,
+        "oversized_lines": 0,
         "bytes_parsed": 262,
         "tail_limited": false,
         "rotation_or_truncation_seen": false
@@ -54,6 +55,7 @@ Evidence
       },
       "malformed_json_lines": 1,
       "encoding_replacements": 0,
+      "oversized_lines": 0,
       "bytes_parsed": 262,
       "tail_limited": false,
       "rotation_or_truncation_seen": false

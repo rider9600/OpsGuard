@@ -19,7 +19,7 @@ Bash provides a quick manual cross-check with native Linux utilities. Python pro
 
 ## Logs and privacy
 
-The collector checks the opened descriptor for a regular file, reads at most one byte beyond the tail limit to identify the first complete line, and handles observable rotation or truncation. Rotation races can still occur. It reports malformed JSON and replacement characters. Text severity comes from a leading level, optionally preceded by a timestamp. JSON lines use `level` or `severity` and `message` or `msg`.
+The collector checks the opened descriptor for a regular file, reads at most one byte beyond the tail limit to identify the first complete line, and handles observable rotation or truncation. Rotation races can still occur. It counts oversized lines, malformed JSON, and replacement characters separately from severity. A tail containing only a discarded line fragment is reported as unavailable. Text severity comes from a leading level, optionally preceded by a timestamp. JSON lines use `level` or `severity` and `message` or `msg`.
 
 The parser strips common credential-like key/value and Bearer strings before signature matching. The report contains signature names and counts. Arbitrary JSON fields and other secret encodings are beyond the parser's redaction logic. Paths, basenames, addresses, and process names can be sensitive. Process arguments, URL paths and queries, and raw log lines are omitted from reports. Journald can be inspected manually with an appropriate account.
 

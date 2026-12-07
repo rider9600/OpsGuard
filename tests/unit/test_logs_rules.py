@@ -41,6 +41,28 @@ def test_log_access_denied(tmp_path, monkeypatch):
     assert log_check(tmp_path / "a.log", 256).evidence["exception"] == "PermissionError"
 
 
+def test_tail_with_only_a_discarded_fragment_is_unavailable(tmp_path):
+    file = tmp_path / "app.log"
+    file.write_bytes(b"ERROR " + b"x" * 1024 + b"\n")
+    check = log_check(file, 256)
+    assert check.status == "unavailable"
+    assert check.evidence["tail_limited"]
+    assert check.evidence["bytes_parsed"] == 0
+
+
+@pytest.mark.parametrize(("suffix", "status", "levels"), [
+    (b"", "unavailable", {}),
+    (b"WARN normal-sized warning\n", "finding", {"warn": 1}),
+])
+def test_oversized_lines_do_not_count_as_severity(tmp_path, suffix, status, levels):
+    file = tmp_path / "app.log"
+    file.write_bytes(b"ERROR " + b"x" * 8192 + b"\n" + suffix)
+    check = log_check(file, 16384)
+    assert check.status == status
+    assert check.evidence["oversized_lines"] == 1
+    assert check.evidence["levels"] == levels
+
+
 @pytest.mark.parametrize(("reason", "signatures", "expected"), [
     ("connection_refused", {}, {"rule.service_refused"}),
     ("dns_failure", {"dns_error": 1}, {"rule.dns_log"}),

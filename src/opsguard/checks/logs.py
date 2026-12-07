@@ -29,11 +29,12 @@ def parse_tail(data):
     signatures = Counter()
     malformed = 0
     replacements = 0
+    oversized = 0
     for raw in data.split(b"\n"):
         if not raw.strip():
             continue
         if len(raw) > 8192:
-            counts["oversized_lines"] += 1
+            oversized += 1
             continue
         line = raw.decode("utf-8", errors="replace").strip()
         replacements += line.count("\ufffd")
@@ -62,7 +63,8 @@ def parse_tail(data):
             if pattern.search(message):
                 signatures[name] += 1
     return {"levels": dict(counts), "signatures": dict(signatures),
-            "malformed_json_lines": malformed, "encoding_replacements": replacements}
+            "malformed_json_lines": malformed, "encoding_replacements": replacements,
+            "oversized_lines": oversized}
 
 
 def log_check(path, limit, check_id="logs.file"):
@@ -97,9 +99,11 @@ def log_check(path, limit, check_id="logs.file"):
         return problem(check_id, "Log indicators found", evidence,
                        "Log messages suggest a failure or warning in the sampled window",
                        "Compare timestamps and service context with live observations", severity=severity)
-    if changed or evidence["malformed_json_lines"] or evidence["encoding_replacements"] or levels.get("oversized_lines"):
+    if (changed or (start and not data) or evidence["oversized_lines"]
+            or evidence["malformed_json_lines"] or evidence["encoding_replacements"]):
         return problem(check_id, "Log sample was incomplete or malformed", evidence,
-                       "Rotation, truncation, or encoding may have hidden indicators",
-                       "Recheck the active log and verify its format", status="unavailable", confidence="unknown")
+                       "Log size, rotation, truncation, or encoding may have hidden indicators",
+                       "Recheck the active log, its format, and the configured tail size",
+                       status="unavailable", confidence="unknown")
     summary = "Log sample contains no indicators" if data.strip() else "No complete log content in sample"
     return Check(check_id, "healthy", "info", summary, evidence)
