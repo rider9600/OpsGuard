@@ -27,7 +27,16 @@ python -m pytest -q --basetemp=.verify/pytest-linux
 python lab/demo.py --output lab-output/linux
 ```
 
-The public GitHub Actions workflow tests Python 3.11 and 3.12 and runs the container lab in a separate capped Ubuntu Docker job. The job emits only the pressure measurements and result statuses needed to audit the run.
+## GitHub Actions
+
+The workflow at commit `4caa47f` passed on Ubuntu. Python 3.11 returned `47 passed in 0.86s` and Python 3.12 returned `47 passed in 0.87s`. The Docker Compose job passed all seven scenario entries, including the healthy control. It checked that every entry passed and printed the cgroup readings from the JSON reports. [Workflow run](https://github.com/rider9600/OpsGuard/actions/runs/47910864210) · [Compose job](https://github.com/rider9600/OpsGuard/actions/runs/47910864210/job/146947632725)
+
+| Live container check | Baseline | Fault | Recovery | Threshold | Limit |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `system.cgroup.cpu` | 1.24% | 105.50% | 0.94% | 80% | 0.5 CPU |
+| `system.cgroup.memory` | 12.32% | 60.17% | 12.69% | 42% | 128 MiB |
+
+Each row contains one sample per phase. The CPU ratio can exceed 100% when its short observation window crosses quota periods. The memory fault sample used 80,764,928 bytes out of 134,217,728 bytes. No OOM was injected.
 
 ## Experiments
 
@@ -36,8 +45,8 @@ The [Windows run matrix](../examples/lab-matrix.json) lists each expected and ob
 | Scenario | Expected | Observed | Status | Evidence |
 | --- | --- | --- | --- | --- |
 | Local service baseline | Healthy HTTP | HTTP 200 | Pass, live | `lab-output/service-baseline.json` |
-| Bounded CPU pressure | Cgroup CPU threshold during the worker, then healthy | Capped Linux cgroup unavailable in the Windows run | Skip | Matrix entry `cpu-pressure` |
-| Bounded memory pressure | Cgroup memory threshold during the worker, then healthy | Capped Linux cgroup unavailable in the Windows run | Skip | Matrix entry `memory-pressure` |
+| Bounded CPU pressure | Cgroup CPU threshold during the worker, then healthy | Healthy, finding, healthy in Compose | Pass, live on GitHub Actions | Compose job, `cpu-pressure` |
+| Bounded memory pressure | Cgroup memory threshold during the worker, then healthy | Healthy, finding, healthy in Compose | Pass, live on GitHub Actions | Compose job, `memory-pressure` |
 | Stopped service | Refusal plus startup error correlation, then HTTP recovery | Refusal, `rule.service_refused`, and HTTP 200 after restart | Pass, live | `lab-output/stopped-service.json` and `service-restarted.json` |
 | Duplicate bind | Bind rejected with an existing listener, then recovery | Real duplicate bind error, `rule.port_conflict`, then rule cleared and HTTP healthy | Pass, live | `lab-output/port-conflict.json` and `port-conflict-recovery.json` |
 | DNS and TCP refusal | Reserved name fails, unused local port refuses, healthy control restored | DNS failure, `rule.dns_log`, separate local refusal, and healthy control | Pass, live probes with a controlled DNS log message | `lab-output/dns-failure.json` and `tcp-refusal.json` |
